@@ -7748,7 +7748,7 @@ const offerLists=[
 ['Profil professionnel complet','Page partageable avec votre accord','Import et préremplissage du CV','Variantes du profil par candidature','Portfolio et réalisations','Références professionnelles','Suivi des candidatures dans Track','Recommandations d’offres','Tutoriels et parcours Academy','Exercices pratiques','Messages et entretiens','Usage personnel du Workspace','Enveloppe gratuite de fonctions IA'],
 ['Une annonce de plus pendant 30 jours','Mise en avant ciblée','Personnalisation du visuel','Génération de couverture par IA','Gestion du recrutement jusqu’à la décision','Accès aux outils collaboratifs associés'],
 ['Cohortes dans Academy','Préparation à l’insertion professionnelle','Exercices métier','Ateliers dans Office et Meet','Valorisation des formations','Collaboration avec les entreprises partenaires']]
-offerLists.forEach((xs,i)=>{if(i<6)xs.unshift(['2 Go de stockage','10 Go de stockage','20 Go mutualisés','50 Go mutualisés','500 Mo personnels','1 Go supplémentaire pendant 30 jours'][i])})
+offerLists.forEach((xs,i)=>{if(i<6)xs.unshift(['2 Go de stockage','10 Go de stockage','20 Go mutualisés','50 Go mutualisés','300 Mo partagés entre vos applications','1 Go supplémentaire pendant 30 jours'][i])})
 offerLists[1].push('Assistance IA pour les annonces et évaluations','À venir · suggestions de profils par compétences')
 offerLists[2].push('À venir · vivier intelligent et suggestions entre campagnes')
 offerLists[3].unshift('Fonctions de la formule Organisation')
@@ -7775,7 +7775,7 @@ let role=audience==='school'?'school':$t.role(),rec=role==='recruiter',school=ro
 let tabs82=line(...[['talent','Talent'],['recruiter','Recrutement'],['school','Établissements']].map(([k,l])=>go82('aud:'+k,l,role===k)))
 if(!rec&&!school){
 let t=taState()
-return tabs82+notice()+body(card(`<h2>Talent</h2><strong class="gprice82">Gratuit</strong><p>Du profil à la décision, sans abonnement.</p>${line(link('talent-profile','Mon profil','User',true),link('talent-portfolio','Portfolio'),link('talent-academyplus','Ma préparation'))}${more('Tout ce qui est inclus',offerLists[4])}`),card(talentOffer83(t),true))
+return tabs82+notice()+body(card(`<h2>Talent</h2><strong class="gprice82">Gratuit</strong><p>300 Mo pour vos fichiers dans tout le Workspace.</p>${line(link('talent-profile','Mon profil','User',true),link('talent-portfolio','Portfolio'),link('talent-academyplus','Ma préparation'))}${more('Tout ce qui est inclus',offerLists[4])}`),card(talentOffer83(t),true))
 }
 if(!rec)return tabs82+`<div class="splash82"><div><h2>${school?'Accompagner une promotion':'Du premier CV au prochain emploi'}</h2><strong class="gprice82">${school?'Sur convention':'Gratuit'}</strong><p>${school?'L’établissement finance les ateliers. Chaque étudiant garde son accès personnel gratuit.':'Étudiants, jeunes diplômés et professionnels peuvent postuler et suivre leurs dossiers sans abonnement.'}</p>${school?line(link('recruiter-cohortes','Voir une cohorte','Users',true),link('public-contact','Demander un devis')):line(link('talent-profile','Mon profil','User',true),link('talent-portfolio','Portfolio'),link('talent-academyplus','Ma préparation'))}</div>${art82(school?1:0)}</div>${rights(school?6:4)}`
 return tabs82+`<div class="grow82"><h2>À quel rythme recrutez-vous ?</h2>${tabs([[0,'Mensuel'],[1,'Annuel']],+annual,'year')}</div><div class="offers82">${tiers.map(([n,c,t,h],i)=>`<button data-go82="plan:${i}" aria-pressed="${i===pick}"><b>${n}</b><strong>${i===3?'Dès ':''}${c?fmt(c*(annual?10:1)):'Gratuit'}</strong>${t} gestionnaire${t>1?'s':''}<br>${h} annonce${h>1?'s':''} active${h>1?'s':''}</button>`).join('')}</div>${card('<h2>'+tiers[pick][0]+'</h2>'+rights(pick)+line(B('choose','Choisir cette formule','ArrowRight',true),link('public-contact','Grands comptes sur devis')))}<div class="gsub82"><h2>Campagne ponctuelle</h2><strong class="gprice82">12 700 FCFA pour 30 jours</strong>${rights(5)}${link('recruiter-campagne','Choisir l’annonce')}</div>`
@@ -7841,7 +7841,7 @@ function status83(){
 function talentOffer83(t){
  let x=pending83()
  if(x)return renderPayment83(x)
- return `<h2>Talent Pro</h2>${t.pro?'':line(go82('cycle:m','Mensuel',!t.year),go82('cycle:y','Annuel',t.year))}<strong class="gprice82">${fmt(t.year?17000:1700)}</strong><p>${t.year?'Par an · 3 400 FCFA économisés':'Par mois'} · 2 Go personnels</p><p>Analyse des offres, aide au CV et préparation aux entretiens. Plus de crédits IA pour vos missions et bilans privés.</p>${line(t.pro?go82(t.grace?'free83':'grace83',t.grace?'Simuler la fin des 7 jours':'Simuler l’échéance'):go82('pro83','Essayer dans la démo',true),link('talent-academyplus','Mes missions'))}${t.grace?'<p>Vos avantages restent actifs sept jours. Ensuite, retour à 500 Mo sans effacer vos fichiers.</p>':''}${t.receipt?go82('receipt83','Télécharger mon reçu'):''}<p class="gmuted82">Suggestions avancées à venir. Aucune priorité de sélection.</p>`
+ return `<h2>Talent Pro</h2>${t.pro?'':line(go82('cycle:m','Mensuel',!t.year),go82('cycle:y','Annuel',t.year))}<strong class="gprice82">${fmt(t.year?17000:1700)}</strong><p>${t.year?'Par an · 3 400 FCFA économisés':'Par mois'} · 2 Go personnels</p><p>Analyse des offres, aide au CV et préparation aux entretiens. Plus de crédits IA pour vos missions et bilans privés.</p>${line(t.pro?go82(t.grace?'free83':'grace83',t.grace?'Simuler la fin des 7 jours':'Simuler l’échéance'):go82('pro83','Essayer dans la démo',true),link('talent-academyplus','Mes missions'))}${t.grace?'<p>Vos avantages restent actifs sept jours. Ensuite, retour à 300 Mo. Vos fichiers restent accessibles. Au-delà du plafond, libérez de l’espace avant tout ajout.</p>':''}${t.receipt?go82('receipt83','Télécharger mon reçu'):''}<p class="gmuted82">Suggestions avancées à venir. Aucune priorité de sélection.</p>`
 }
 function save82(name,body){
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
@@ -7868,7 +7868,7 @@ function files82(){
 let a=box82();return a.files??=(isBiz82()?[['Grille d’entretien.pdf','Office',1.3],['Atelier.mp4','Academy',31],['Visuel.png','Annonce',2.4]]:[['CV.pdf','Track',0.8],['Présentation.mp4','Profil',23],['Exercice.pdf','Academy',1.5]]).map(([name,app,size])=>({name,app,size}))
 }
 const limits82={Photo:15,CV:20,Document:50,Talk:50,Vidéo:250,Academy:500}
-const cap83=()=>isBiz82()?tiers[account().level][3]*1000+(account().pass?1000:0):taState().pro?2000:500
+const cap83=()=>isBiz82()?tiers[account().level][3]*1000+(account().pass?1000:0):taState().pro?2000:300
 const fits83=n=>!box82().full&&Math.round(files82().reduce((s,f)=>s+(f.trash?0:f.size),0)*100)+Math.round(n*100)<=cap83()*100
 function storage82(){
 let a=box82(),list=files82(),total=list.reduce((n,x)=>x.trash?n:n+x.size,0),biz=isBiz82()
@@ -7940,7 +7940,7 @@ if(k==='pro83'){let t=taState();open83({personal:true,title:'Talent Pro',payer:'
 if(k==='grace83'){taState().grace=true;return refresh()}
 if(k==='free83'){
 let t=taState();t.proLeft=t.ai;t.pro=false;t.grace=false;t.ai=t.baseLeft??t.ai
-return refresh('Retour à 500 Mo. Vos fichiers et vos candidatures sont conservés.')
+return refresh('Retour à 300 Mo. Vos fichiers et vos candidatures sont conservés.')
 }
 if(k==='area83'){taState().step=0;taState().area=v;return refresh()}
 if(k==='step83'){taState().step=+v;return refresh()}
@@ -8107,7 +8107,7 @@ function taClass(){if(!taClasses.has(org))taClasses.set(org,{name:'',topic:'',en
 function talentPlus(path){
 const t=taState(),c=taClass()
 if(path==='recruiter-cohortes')return head('Mes','promotions.')+notice()+body(card(c.open?`<h2>${m(c.name)}</h2><p>${m(c.topic)} · jusqu’au ${m(c.end)}</p><p>${t.joined===c?'1 inscription':'Invitation disponible'}</p>${line(link('talent-academyplus','Voir côté étudiant'),taBtn('close','Simuler la fin de convention'))}`:`<h2>Nouvelle cohorte</h2><label>Promotion<input id="taPromo" maxlength="70" value="Licence informatique"></label><label>Atelier avec une entreprise<input id="taTopic" maxlength="95" value="Tester une API de livraison"></label><label>Fin de convention<input type="date" id="taDate" min="2027-01-12" value="2027-06-30"></label><div id="taErr" role="alert"></div>${taBtn('launch','Ouvrir les inscriptions',true)}`),selectOrg()+'<p>Convention simulée avec cet établissement. Les étudiants gardent leur compte gratuit après la clôture.</p>')
-return head('Mon','apprentissage.')+notice()+body(practice83(t)+`<div class="gsub82"><h2>Ateliers</h2>${c.open?`<strong>${m(c.name)}</strong><p>${m(c.topic)} · jusqu’au ${m(c.end)}</p>${t.joined===c?line(link('outils-office','Préparer dans Office'),link('outils-meet','Présenter dans Meet'),taBtn('leave','Quitter')):taBtn('join','Rejoindre gratuitement',true)}`:'<p>Aucune invitation active. Vos travaux personnels restent accessibles.</p>'}</div>`,card(`<h2>${t.pro?'Talent Pro':'Talent gratuit'}</h2><p>${t.pro?'2 Go':'500 Mo'} · Préparation privée</p>${link('public-formules',t.pro?'Ma formule':'Découvrir Talent Pro')}<p>${t.ai? t.ai+' crédits de démonstration. Un bilan coûte un crédit.':'Enveloppe épuisée. Les exercices libres et les candidatures restent accessibles.'}</p>${taBtn('credit',t.ai?'Simuler la limite':'Simuler le renouvellement')}`,true)+line(link('talent-portfolio','Mon portfolio')))
+return head('Mon','apprentissage.')+notice()+body(practice83(t)+`<div class="gsub82"><h2>Ateliers</h2>${c.open?`<strong>${m(c.name)}</strong><p>${m(c.topic)} · jusqu’au ${m(c.end)}</p>${t.joined===c?line(link('outils-office','Préparer dans Office'),link('outils-meet','Présenter dans Meet'),taBtn('leave','Quitter')):taBtn('join','Rejoindre gratuitement',true)}`:'<p>Aucune invitation active. Vos travaux personnels restent accessibles.</p>'}</div>`,card(`<h2>${t.pro?'Talent Pro':'Talent gratuit'}</h2><p>${t.pro?'2 Go':'300 Mo'} · Préparation privée</p>${link('public-formules',t.pro?'Ma formule':'Découvrir Talent Pro')}<p>${t.ai? t.ai+' crédits de démonstration. Un bilan coûte un crédit.':'Enveloppe épuisée. Les exercices libres et les candidatures restent accessibles.'}</p>${taBtn('credit',t.ai?'Simuler la limite':'Simuler le renouvellement')}`,true)+line(link('talent-portfolio','Mon portfolio')))
 }
 window.ta82={practice(f){Object.assign(taState(),{focus:f,step:0,area:'post'})},pro:()=>!!taState().pro,identity:()=>({name:snapshot().name,skills:Xt.fromPassport().items.filter(x=>x.kind==='skill').map(x=>x.label).join(' · ')}),projects:()=>taState().works,left:()=>taState().ai,use(f){let t=taState();if(!t.ai)return false;t.ai--;if(f){t.focus=f;t.area='post';t.step=0;}return true},go(){window.glexBack?.();it('talent-academyplus')}}
 function talentMount(path){
