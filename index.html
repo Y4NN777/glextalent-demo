@@ -7829,8 +7829,8 @@ function actPay83(k){
  }
  delete payments83[key];persist83()
  if(!x.personal)return finish82(x)
- let t=taState();t.baseLeft=t.ai;t.pro=true;t.grace=false;t.paidYear=t.year=x.year;t.ai=t.proLeft??12;t.receipt=x
- return refresh('Talent Pro activé. Votre période commence maintenant.')
+ let t=taState();t.baseLeft=t.ai;t.plan=x.plan||'pro';t.pro=t.plan==='pro';t.grace=false;t.paidYear=t.year=x.year;t.ai=plans83[t.plan].credits;t.receipt=x
+ return refresh(x.title+' activé. Votre période commence maintenant.')
  }else return
  persist83();refresh()
 }
@@ -7838,10 +7838,17 @@ function status83(){
  let x=pending83()
  return x?line(link('recruiter-commande',x.stage==='start'?'Reprendre ma commande':x.stage==='sent'?'Retrouver mon paiement':x.stage==='pending'?'En vérification':'Montant à vérifier','ArrowRight',true)):''
 }
+const plans83={
+ small:{title:'Talent Standard · 500 Mo',price:970,mo:500,credits:5},
+ large:{title:'Talent Standard · 1 Go',price:1700,mo:1000,credits:8},
+ pro:{title:'Talent Pro',price:2700,mo:2000,credits:12}
+}
 function talentOffer83(t){
- let x=pending83()
+ const x=pending83()
  if(x)return renderPayment83(x)
- return `<h2>Talent Pro</h2>${t.pro?'':line(go82('cycle:m','Mensuel',!t.year),go82('cycle:y','Annuel',t.year))}<strong class="gprice82">${fmt(t.year?17000:1700)}</strong><p>${t.year?'Par an · 3 400 FCFA économisés':'Par mois'} · 2 Go personnels</p><p>Analyse des offres, aide au CV et préparation aux entretiens. Plus de crédits IA pour vos missions et bilans privés.</p>${line(t.pro?go82(t.grace?'free83':'grace83',t.grace?'Simuler la fin des 7 jours':'Simuler l’échéance'):go82('pro83','Essayer dans la démo',true),link('talent-academyplus','Mes missions'))}${t.grace?'<p>Vos avantages restent actifs sept jours. Ensuite, retour à 300 Mo. Vos fichiers restent accessibles. Au-delà du plafond, libérez de l’espace avant tout ajout.</p>':''}${t.receipt?go82('receipt83','Télécharger mon reçu'):''}<p class="gmuted82">Suggestions avancées à venir. Aucune priorité de sélection.</p>`
+ const key=t.plan||t.choice||'small',p=plans83[key],pro=key==='pro'
+ const tabs=t.plan?'':line(go82('cycle:m','Mensuel',!t.year),go82('cycle:y','Annuel',t.year))+line(go82('choose83:small','Standard · 500 Mo',key==='small'),go82('choose83:large','Standard · 1 Go',key==='large'),go82('choose83:pro','Pro · 2 Go',pro))
+ return `<h2>${pro?'Talent Pro':'Talent Standard'}</h2>${tabs}<strong class="gprice82">${fmt(p.price*(t.year?10:1))}</strong><p>${t.year?'Par an · deux mois offerts':'Par mois'} · ${pro?'2 Go':key==='small'?'500 Mo':'1 Go'} · ${p.credits} crédits IA en démo</p><p>${pro?'Tout Standard, avec parcours par offre, simulations d’entretien et bilans privés.':'Aide au CV, analyse des compétences et exercices adaptés à votre profil.'}</p>${line(t.plan?go82(t.grace?'free83':'grace83',t.grace?'Simuler la fin des 7 jours':'Simuler l’échéance'):go82('pro83','Essayer dans la démo',true),link('talent-academyplus','Mes missions'))}${t.grace?'<p>Encore sept jours, puis retour à 300 Mo. Vos fichiers restent accessibles.</p>':''}${t.receipt?go82('receipt83','Télécharger mon reçu'):''}<p class="gmuted82">Aucune priorité de sélection.</p>`
 }
 function save82(name,body){
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
@@ -7868,7 +7875,7 @@ function files82(){
 let a=box82();return a.files??=(isBiz82()?[['Grille d’entretien.pdf','Office',1.3],['Atelier.mp4','Academy',31],['Visuel.png','Annonce',2.4]]:[['CV.pdf','Track',0.8],['Présentation.mp4','Profil',23],['Exercice.pdf','Academy',1.5]]).map(([name,app,size])=>({name,app,size}))
 }
 const limits82={Photo:15,CV:20,Document:50,Talk:50,Vidéo:250,Academy:500}
-const cap83=()=>isBiz82()?tiers[account().level][3]*1000+(account().pass?1000:0):taState().pro?2000:300
+const cap83=()=>isBiz82()?tiers[account().level][3]*1000+(account().pass?1000:0):plans83[taState().plan]?.mo??300
 const fits83=n=>!box82().full&&Math.round(files82().reduce((s,f)=>s+(f.trash?0:f.size),0)*100)+Math.round(n*100)<=cap83()*100
 function storage82(){
 let a=box82(),list=files82(),total=list.reduce((n,x)=>x.trash?n:n+x.size,0),biz=isBiz82()
@@ -7933,13 +7940,14 @@ return
 }
 e.preventDefault();e.stopImmediatePropagation()
 let [k,v]=key.split(':'),x=a.ledger[+v]
+if(k==='choose83'&&plans83[v]&&!taState().plan){taState().choice=v;return refresh()}
 if(k==='cycle'){taState().year=v==='y';return refresh()}
 if(['abandon83','mock83','submit83','fill83','approve83','diff83'].includes(k))return actPay83(k)
 if(k==='receipt83'){let t=taState(),r=t.receipt;if(r)return save82('Glex-Talent-'+r.id+'.txt',['Reçu fictif · Glex',r.title,r.year?'12 mois':'1 mois',fmt(r.amount),r.demoRef].join('\n'));return}
-if(k==='pro83'){let t=taState();open83({personal:true,title:'Talent Pro',payer:'Mon espace personnel',amount:t.year?17000:1700,year:!!t.year});return refresh()}
+if(k==='pro83'){let t=taState(),plan=t.choice||'small',p=plans83[plan];if(t.plan)return;open83({personal:true,plan,title:p.title,payer:'Mon espace personnel',amount:p.price*(t.year?10:1),year:!!t.year});return refresh()}
 if(k==='grace83'){taState().grace=true;return refresh()}
 if(k==='free83'){
-let t=taState();t.proLeft=t.ai;t.pro=false;t.grace=false;t.ai=t.baseLeft??t.ai
+let t=taState();t.proLeft=t.ai;t.plan=null;t.pro=false;t.grace=false;t.ai=t.baseLeft??t.ai
 return refresh('Retour à 300 Mo. Vos fichiers et vos candidatures sont conservés.')
 }
 if(k==='area83'){taState().step=0;taState().area=v;return refresh()}
@@ -8107,7 +8115,7 @@ function taClass(){if(!taClasses.has(org))taClasses.set(org,{name:'',topic:'',en
 function talentPlus(path){
 const t=taState(),c=taClass()
 if(path==='recruiter-cohortes')return head('Mes','promotions.')+notice()+body(card(c.open?`<h2>${m(c.name)}</h2><p>${m(c.topic)} · jusqu’au ${m(c.end)}</p><p>${t.joined===c?'1 inscription':'Invitation disponible'}</p>${line(link('talent-academyplus','Voir côté étudiant'),taBtn('close','Simuler la fin de convention'))}`:`<h2>Nouvelle cohorte</h2><label>Promotion<input id="taPromo" maxlength="70" value="Licence informatique"></label><label>Atelier avec une entreprise<input id="taTopic" maxlength="95" value="Tester une API de livraison"></label><label>Fin de convention<input type="date" id="taDate" min="2027-01-12" value="2027-06-30"></label><div id="taErr" role="alert"></div>${taBtn('launch','Ouvrir les inscriptions',true)}`),selectOrg()+'<p>Convention simulée avec cet établissement. Les étudiants gardent leur compte gratuit après la clôture.</p>')
-return head('Mon','apprentissage.')+notice()+body(practice83(t)+`<div class="gsub82"><h2>Ateliers</h2>${c.open?`<strong>${m(c.name)}</strong><p>${m(c.topic)} · jusqu’au ${m(c.end)}</p>${t.joined===c?line(link('outils-office','Préparer dans Office'),link('outils-meet','Présenter dans Meet'),taBtn('leave','Quitter')):taBtn('join','Rejoindre gratuitement',true)}`:'<p>Aucune invitation active. Vos travaux personnels restent accessibles.</p>'}</div>`,card(`<h2>${t.pro?'Talent Pro':'Talent gratuit'}</h2><p>${t.pro?'2 Go':'300 Mo'} · Préparation privée</p>${link('public-formules',t.pro?'Ma formule':'Découvrir Talent Pro')}<p>${t.ai? t.ai+' crédits de démonstration. Un bilan coûte un crédit.':'Enveloppe épuisée. Les exercices libres et les candidatures restent accessibles.'}</p>${taBtn('credit',t.ai?'Simuler la limite':'Simuler le renouvellement')}`,true)+line(link('talent-portfolio','Mon portfolio')))
+return head('Mon','apprentissage.')+notice()+body(practice83(t)+`<div class="gsub82"><h2>Ateliers</h2>${c.open?`<strong>${m(c.name)}</strong><p>${m(c.topic)} · jusqu’au ${m(c.end)}</p>${t.joined===c?line(link('outils-office','Préparer dans Office'),link('outils-meet','Présenter dans Meet'),taBtn('leave','Quitter')):taBtn('join','Rejoindre gratuitement',true)}`:'<p>Aucune invitation active. Vos travaux personnels restent accessibles.</p>'}</div>`,card(`<h2>${plans83[t.plan]?.title||'Talent gratuit'}</h2><p>${t.plan?(t.pro?'2 Go':'Standard'):'300 Mo'} · Préparation privée</p>${link('public-formules',t.plan?'Ma formule':'Comparer les formules')}<p>${t.ai? t.ai+' crédits de démonstration. Les bilans privés sont réservés à Pro.':'Enveloppe épuisée. Les exercices libres et les candidatures restent accessibles.'}</p>${taBtn('credit',t.ai?'Simuler la limite':'Simuler le renouvellement')}`,true)+line(link('talent-portfolio','Mon portfolio')))
 }
 window.ta82={practice(f){Object.assign(taState(),{focus:f,step:0,area:'post'})},pro:()=>!!taState().pro,identity:()=>({name:snapshot().name,skills:Xt.fromPassport().items.filter(x=>x.kind==='skill').map(x=>x.label).join(' · ')}),projects:()=>taState().works,left:()=>taState().ai,use(f){let t=taState();if(!t.ai)return false;t.ai--;if(f){t.focus=f;t.area='post';t.step=0;}return true},go(){window.glexBack?.();it('talent-academyplus')}}
 function talentMount(path){
@@ -8145,7 +8153,7 @@ if(k==='launch'){let name=val('Promo'),topic=val('Topic'),end=val('Date');if(!na
 if(k==='close'){c.open=false;if(t.joined===c)t.joined=null;note='Convention terminée. Les travaux personnels restent accessibles.'}
 if(k==='join'&&c.open)t.joined=c
 if(k==='leave')t.joined=null
-if(k==='credit')t.ai=t.ai?0:(t.pro?12:3)
+if(k==='credit')t.ai=t.ai?0:(plans83[t.plan]?.credits??3)
 if(k==='academy')return window.glexCompanion('academy')
 refresh(note)
 },true)
@@ -9325,7 +9333,7 @@ function answer81(args){
  const reply=(body,extra={})=>({body,actions:[],topic:"guide",...extra});
  if(/facture|rembours|paiement/.test(a))return reply("Dans Ma licence, ouvrez Facturation pour retrouver votre règlement, télécharger une facture ou réessayer un paiement refusé.");
  if(/invitation|invite|sans compte/.test(a))return reply("Ouvrez Explorer la démo puis Sans compte pour réserver un créneau ou essayer un atelier.");
- if(/licence|abonnement|tarif|formule|payant/.test(a))return reply("Postuler reste gratuit. Talent Pro ajoute la préparation guidée et 2 Go. Vous recrutez ? Vos deux premières annonces sont incluses.");
+ if(/licence|abonnement|tarif|formule|payant/.test(a))return reply("Postuler reste gratuit. Standard dès 970 FCFA par mois, Pro à 2 700 FCFA avec 2 Go. Vous recrutez ? Vos deux premières annonces sont incluses.");
  if(/portfolio|realisation/.test(a))return reply("Ouvrez Mon portfolio depuis votre profil. Enregistrez un projet puis vérifiez ce que vous souhaitez partager.");
  if(/\b(taille|poids|limite|limites|maximum|max|volumineux|mo|combien|lourd|espace|stockage|quota)\b/.test(a)){
  const f=glexFiles81;
